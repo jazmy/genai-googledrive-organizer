@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <link rel="stylesheet" href="https://ssl.gstatic.com/docs/script/css/add-ons1.css">
+    <style>
+      .branding-below { bottom: 56px; top: 0; }
+      .branding-text { color: #888; font-size: 10px; }
+      label { font-weight: bold; }
+      input, select { width: 95%; }
+      .form-group { margin-bottom: 10px; }
+    </style>
+  </head>
+  <body>
+    <div class="sidebar branding-below">
+      <form id="config-form">
+        
+        <h4>AI Configuration</h4>
+        <div class="form-group">
+          <label for="ai-provider">AI Provider</label>
+          <select id="ai-provider" name="AI_PROVIDER">
+            <option value="openai" <?= config.AI_PROVIDER === 'openai' ? 'selected' : '' ?>>OpenAI</option>
+            <option value="gemini" <?= config.AI_PROVIDER === 'gemini' ? 'selected' : '' ?>>Google Gemini</option>
+          </select>
+        </div>
+
+        <!-- OpenAI Settings -->
+        <div id="openai-settings" class="provider-settings">
+          <div class="form-group">
+            <label for="openai-api-key">OpenAI API Key</label>
+            <input type="password" id="openai-api-key" name="OPENAI_API_KEY" value="<?= config.OPENAI_API_KEY ?>">
+          </div>
+          <div class="form-group">
+            <label for="openai-model">OpenAI Model</label>
+            <input type="text" id="openai-model" name="OPENAI_MODEL" value="<?= config.OPENAI_MODEL || 'gpt-4.1-mini' ?>">
+          </div>
+        </div>
+
+        <!-- Gemini Settings -->
+        <div id="gemini-settings" class="provider-settings">
+          <div class="form-group">
+            <label for="gemini-api-key">Gemini API Key</label>
+            <input type="password" id="gemini-api-key" name="GEMINI_API_KEY" value="<?= config.GEMINI_API_KEY ?>">
+          </div>
+          <div class="form-group">
+            <label for="gemini-model">Gemini Model</label>
+            <input type="text" id="gemini-model" name="GEMINI_MODEL" value="<?= config.GEMINI_MODEL || 'gemini-2.5-flash' ?>">
+          </div>
+        </div>
+        
+        <hr>
+        <h4>File & Folder Configuration</h4>
+        <div class="form-group">
+          <label for="scan-folder-name">Folder to Scan (optional)</label>
+          <input type="text" id="scan-folder-name" name="SCAN_FOLDER_NAME" value="<?= config.SCAN_FOLDER_NAME ?>">
+        </div>
+
+        <div class="form-group form-check">
+          <input type="checkbox" id="scan-root-only" name="SCAN_ROOT_ONLY" <?= config.SCAN_ROOT_ONLY ? 'checked' : '' ?>>
+          <label for="scan-root-only">Scan Root Folder Only</label>
+        </div>
+
+        <div class="form-group">
+          <label for="output-folder-id">Output Folder ID (optional)</label>
+          <input type="text" id="output-folder-id" name="OUTPUT_FOLDER_ID" value="<?= config.OUTPUT_FOLDER_ID ?>">
+        </div>
+
+        <div class="form-group">
+          <label for="output-spreadsheet-name">Review Sheet Name</label>
+          <input type="text" id="output-spreadsheet-name" name="OUTPUT_SPREADSHEET_NAME" value="<?= config.OUTPUT_SPREADSHEET_NAME || 'Drive Organization Review' ?>">
+        </div>
+
+        <hr>
+        <h4>Script Settings</h4>
+        <div class="form-group">
+          <label for="test-mode">Enable Test Mode (Preview Only)</label>
+          <input type="checkbox" id="test-mode" name="ENABLE_TEST_MODE" <?= config.ENABLE_TEST_MODE ? 'checked' : '' ?>>
+        </div>
+
+        <div class="block">
+          <button type="submit" class="action">Save Configuration</button>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      const providerSelect = document.getElementById('ai-provider');
+      const openaiSettings = document.getElementById('openai-settings');
+      const geminiSettings = document.getElementById('gemini-settings');
+
+      function toggleProviderSettings() {
+        const isOpenAI = providerSelect.value === 'openai';
+        openaiSettings.style.display = isOpenAI ? 'block' : 'none';
+        geminiSettings.style.display = isOpenAI ? 'none' : 'block';
+      }
+
+      // Set initial visibility on load
+      document.addEventListener('DOMContentLoaded', toggleProviderSettings);
+      // Update visibility on change
+      providerSelect.addEventListener('change', toggleProviderSettings);
+
+      document.getElementById('config-form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const form = this;
+        const configData = {
+          AI_PROVIDER: form.elements['AI_PROVIDER'].value,
+          OPENAI_API_KEY: form.elements['OPENAI_API_KEY'].value,
+          OPENAI_MODEL: form.elements['OPENAI_MODEL'].value,
+          GEMINI_API_KEY: form.elements['GEMINI_API_KEY'].value,
+          GEMINI_MODEL: form.elements['GEMINI_MODEL'].value,
+          SCAN_FOLDER_NAME: form.elements['SCAN_FOLDER_NAME'].value,
+          SCAN_ROOT_ONLY: form.elements['SCAN_ROOT_ONLY'].checked,
+          OUTPUT_FOLDER_ID: form.elements['OUTPUT_FOLDER_ID'].value,
+          OUTPUT_SPREADSHEET_NAME: form.elements['OUTPUT_SPREADSHEET_NAME'].value,
+          ENABLE_TEST_MODE: form.elements['ENABLE_TEST_MODE'].checked
+        };
+        
+        const fullConfig = <?!= JSON.stringify(config) ?>;
+        const newConfig = Object.assign(fullConfig, configData);
+
+        google.script.run
+          .withSuccessHandler(() => google.script.host.close())
+          .withFailureHandler((err) => alert('Error saving configuration: ' + err.message))
+          .saveConfiguration(newConfig);
+      });
+    </script>
+  </body>
+</html>
