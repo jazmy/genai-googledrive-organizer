@@ -2,6 +2,8 @@
 
 A Google Apps Script that uses AI (OpenAI or Google Gemini) to automatically analyze, rename, and organize your Google Drive files. The script scans your Drive, extracts content from Google Docs, Sheets, and Slides, and suggests improved filenames based on the content.
 
+**Read our full blog article for more details:** [GenAI Secret Sauce for Google Drive File Organization](https://genaisecretsauce.com/genai-secret-sauce-for-google-drive-file-organization)
+
 ## Features
 
 - **AI-Powered Analysis**: Uses OpenAI GPT or Google Gemini to analyze file content and suggest descriptive names
